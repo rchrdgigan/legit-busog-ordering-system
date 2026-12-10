@@ -9,18 +9,9 @@
 	<h1>Your In-Process Order</h1>
 </header>
 
-<div class="container">
-	<div class="col-12 mx-auto col-md-10">
-		<div class="d-flex justify-content-around bd-highlight">
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_pending_order' %}" class="btn btn-primary p-2"><i
-					   class="fa fa-clock"></i><br> Pending</a></div>
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_process_order' %}" class="btn btn-warning p-2"><i
-					   class="fa fa-spinner"></i><br> In-process</a></div>
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_completed_order' %}" class="btn btn-primary p-2"><i
-					   class="fa fa-check-circle"></i><br> Completed</a></div>
-		</div>
-	</div>
+{% include 'main/customer/order-navigation.html' with active='processing' %}
 
+<div class="container">
 	<div class="content mt-2">
 		<div class="page-header">
 			<div class="page-title">
@@ -31,8 +22,8 @@
 
 		<div class="card">
 			<div class="card-body">
-				<div class="table-responsive">
-					<table id="example" class="table">
+				<div class="table-responsive customer-mobile-table-wrap">
+					<table id="example" class="table customer-mobile-table">
 						<thead>
 							<tr>
 								<th>Date Ordered</th>
@@ -43,23 +34,26 @@
 								<th class="text-center">Action</th>
 							</tr>
 						</thead>
-						{% for tran in trans %}
 						<tbody>
+						{% for tran in trans %}
 							<tr>
-								<td>{{ tran.date_created }}</td>
-								<td>{{ tran.transaction_id }}</td>
-								<td>{{ tran.order_mode }}</td>
-								<td class="text-info">{{ tran.status }}</td>
-								<td>{{ tran.total_amount }}</td>
-								<td class="text-center">
-									<a class="btn btn-sm btn-info"
-									   href="{% url 'customer_orderlist_inprocess' tran.transaction_id %}">
-										<i data-feather="eye"></i>
-									</a>
+								<td data-label="Date Ordered">{{ tran.date_created }}</td>
+								<td data-label="Order No.">{{ tran.transaction_id }}</td>
+								<td data-label="Order Mode">{{ tran.order_mode }}</td>
+								<td class="text-info" data-label="Status">{{ tran.status }}</td>
+								<td data-label="Total Amount">{{ tran.total_amount }}</td>
+								<td class="text-center" data-label="Action">
+									<div class="customer-mobile-table-actions">
+										<a class="btn btn-sm btn-info"
+										   href="{% url 'customer_orderlist_inprocess' tran.transaction_id %}"
+										   aria-label="View order {{ tran.transaction_id }}">
+											<i data-feather="eye"></i>
+										</a>
+									</div>
 								</td>
 							</tr>
-						</tbody>
 						{% endfor %}
+						</tbody>
 					</table>
 				</div>
 			</div>

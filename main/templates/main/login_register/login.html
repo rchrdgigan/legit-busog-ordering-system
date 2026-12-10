@@ -4,22 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login and Register Page</title>
+    <title>Sign in | Legit Busog Restaurant</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/auth-theme.css' %}">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body>
+<body class="auth-theme">
 
     <div class="login-page">
         <div class="container">
             <div class="row">
                 <div class="col-lg-10 offset-lg-1">
-                    <h3 class="mb-3">Login Now</h3>
-                    <div class="bg-white shadow rounded">
+                    <h3 class="mb-3">Welcome back</h3>
+                    <div class="bg-white shadow rounded auth-card">
                         <div class="row">
                             <div class="col-md-6 pe-0">
                                 <div class="form-left h-100 py-5 px-5">
@@ -49,7 +53,7 @@
                                                 <div class="input-group-text"><i class="fa fa-user "></i>
                                                 </div>
                                                 <input type="text" name="username" placeholder="Input Email"
-                                                       class="form-control"  style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;" 
+                                                       class="form-control"
                                                        id="name" required>
                                                 <div class="invalid-feedback">
                                                     Please provide a email.
@@ -65,7 +69,6 @@
                                                 </div>
                                                 <input type="password" name="password" id="pass"
                                                        placeholder="Input Password" class="form-control"
-                                                       style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;"
                                                        required>
                                                 <div class="invalid-feedback">
                                                     Please input your password.
@@ -75,17 +78,19 @@
 
                                         <div class="col-12">
                                             <button type="submit"
-                                                    class="btn w-100 mt-4" style="border-radius: 10px; background-color: #FF4343;">Login</button>
+                                                    class="btn w-100 mt-4 auth-primary">Sign in</button>
                                             <a href="{% url 'register' %}"
-                                               class="btn w-100 mt-2" style="border-radius: 10px; background-color: #FFD600;">Register</a>
+                                               class="btn w-100 mt-2 auth-secondary">Create an account</a>
                                         </div>
                                     </form>
                                 </div>
                             </div>
                             <div class="col-md-6 ps-0 d-none d-md-block">
-                                <div class="form-right h-100 text-white text-center overflow-hidden">
+                                <div class="form-right h-100 text-white text-center overflow-hidden auth-brand-panel">
                                     <a href="{% url 'index' %}" class="p-5"><img src="{% static 'img/logo.jpg' %}"
-                                             width="480" alt=""></a>
+                                             width="480" alt="Legit Busog Restaurant"></a>
+                                    <h2>Good food, ready for you.</h2>
+                                    <p>Sign in to order your favorites.</p>
                                 </div>
                             </div>
                         </div>

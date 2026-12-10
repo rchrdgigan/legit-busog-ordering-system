@@ -1,274 +1,323 @@
+{% load static %}
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home Page</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Legit Busog Restaurant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <style>
-        .checked {
-            color: orange;
+        :root {
+            --tomato: #E63B2E;
+            --tomato-dark: #BF2A1F;
+            --yolk: #FFC93C;
+            --ink: #231B17;
+            --muted: #6E625B;
+            --paper: #FFFFFF;
+            --tint: #FFF6E3;
+            --line: #EFE5D6;
+            --radius: 16px;
+            --font-head: "Bricolage Grotesque", "Segoe UI", sans-serif;
+            --font-body: "DM Sans", "Segoe UI", sans-serif;
         }
 
-        .dropdown {
-            display: block;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+        body { font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.6; }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 3px solid var(--yolk); outline-offset: 2px; }
+        .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+        section { padding: 4.5rem 0; }
+        h1, h2, h3 { font-family: var(--font-head); line-height: 1.1; }
+        h2.title { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 2rem; }
 
+        .btn {
+            display: inline-block; border: 0; cursor: pointer; font: 700 1rem var(--font-body);
+            padding: .8rem 1.6rem; border-radius: 999px;
+            background: var(--tomato); color: #fff; transition: background .2s;
         }
+        .btn:hover { background: var(--tomato-dark); }
+        .btn[disabled] { background: #CFC6BE; cursor: not-allowed; }
+        .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); padding: .6rem 1.2rem; }
+        .btn.ghost:hover { background: var(--ink); color: #fff; }
+        .btn.small { padding: .55rem 1.2rem; font-size: .9rem; }
 
+        /* Top bar */
+        .topbar { background: var(--ink); color: #F5EBDD; font-size: .88rem; }
+        .topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; }
+        .topbar .auth a { margin-left: 1rem; font-weight: 700; }
+        .topbar .auth a:hover { color: var(--yolk); }
+        .dropdown { position: relative; }
+        .dropdown > button {
+            background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+            display: flex; align-items: center; gap: .5rem; padding: .6rem 0;
+        }
         .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #000;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-            padding: 12px 16px;
-            z-index: 222;
+            display: none; position: absolute; right: 0; top: 100%; min-width: 200px; z-index: 50;
+            background: var(--paper); color: var(--ink); border-radius: 12px; padding: .5rem;
+            box-shadow: 0 12px 32px rgba(35, 27, 23, .18);
+        }
+        .dropdown:hover .dropdown-content,
+        .dropdown:focus-within .dropdown-content { display: block; }
+        .dropdown-content a { display: block; padding: .6rem .8rem; border-radius: 8px; }
+        .dropdown-content a:hover { background: var(--tint); }
+        .dropdown-content i { width: 1.4rem; color: var(--tomato); }
+
+        /* Navbar */
+        .navbar { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+        .navbar .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
+        .brand { display: flex; align-items: center; gap: .6rem; font: 800 1.25rem var(--font-head); }
+        .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+        .menu { display: flex; gap: 1.6rem; list-style: none; font-weight: 500; }
+        .menu a { padding: .3rem 0; border-bottom: 2px solid transparent; }
+        .menu a:hover { border-color: var(--tomato); }
+        .menu-toggle { display: none; background: none; border: 0; font-size: 1.6rem; cursor: pointer; color: var(--ink); }
+
+        /* Flash messages */
+        .alert { padding: .9rem 1.2rem; border-radius: 12px; margin-top: 1rem; font-weight: 500; }
+        .alert-success { background: #E6F6EA; color: #17652D; }
+        .alert-danger { background: #FDE8E6; color: #9B1C12; }
+
+        /* Hero */
+        .hero { background: var(--tint); padding: 4rem 0; }
+        .hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; }
+        .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 800; letter-spacing: -.02em; }
+        .hero p { margin: 1.2rem 0 1.8rem; font-size: 1.1rem; color: var(--muted); max-width: 46ch; }
+        .hero-img { border-radius: 28px 28px 120px 28px; overflow: hidden; aspect-ratio: 5 / 4; box-shadow: 14px 14px 0 var(--yolk); }
+        .hero-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Categories */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.5rem; }
+        .cat { border-radius: var(--radius); overflow: hidden; background: var(--tint); }
+        .cat img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+        .cat-body { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: 1rem 1.1rem; }
+        .cat-body p { font-weight: 700; }
+
+        /* Best sellers */
+        #foods { background: var(--tint); }
+        .food { background: var(--paper); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; }
+        .food img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+        .food-body { padding: 1.1rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+        .food-body h3 { font-size: 1.15rem; }
+        .stars { --r: 0; display: inline-block; font-size: 1.1rem; letter-spacing: 2px; line-height: 1;
+            background: linear-gradient(90deg, #F5A100 calc(var(--r) / 5 * 100%), #DDD3C8 0);
+            -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .rating-row { display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--muted); }
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: .6rem; }
+        .price { font: 800 1.4rem var(--font-head); }
+        .status { font-size: .8rem; font-weight: 700; padding: .2rem .7rem; border-radius: 999px; }
+        .status.ok { background: #E6F6EA; color: #17652D; }
+        .status.no { background: #FDE8E6; color: #9B1C12; }
+        .food .btn { width: 100%; text-align: center; margin-top: .6rem; }
+
+        /* Contact */
+        .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+        .map iframe { width: 100%; height: 100%; min-height: 360px; border: 0; border-radius: var(--radius); }
+        .contact h2 { margin-bottom: 1rem; }
+        .info { display: grid; gap: .5rem; margin-bottom: 1.5rem; color: var(--muted); }
+        .info i { color: var(--tomato); width: 1.4rem; }
+        form { display: grid; gap: .8rem; }
+        input, textarea {
+            width: 100%; font: inherit; padding: .85rem 1rem; border: 1.5px solid var(--line);
+            border-radius: 12px; background: var(--paper); color: var(--ink);
+        }
+        input:focus, textarea:focus { outline: none; border-color: var(--tomato); }
+        textarea { resize: vertical; }
+        form .btn { justify-self: start; }
+
+        footer { background: var(--ink); color: #D9CDBF; text-align: center; padding: 1.6rem 0; font-size: .9rem; }
+
+        @media (max-width: 820px) {
+            .hero .wrap, .contact { grid-template-columns: 1fr; }
+            .menu-toggle { display: block; }
+            .menu {
+                display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
+                background: var(--paper); border-bottom: 1px solid var(--line); padding: .5rem 1.25rem 1rem;
+            }
+            .menu.open { display: flex; }
+            .menu a { display: block; padding: .8rem 0; }
+            .topbar p { display: none; }
+            .topbar .wrap { justify-content: flex-end; }
         }
 
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        .d-btn {
-            margin: 10px;
-        }
-
-        .custom-bg {
-            background-color: #FF4343;
-        }
-
-        .cutom-border-rad {
-            border-radius: 10px;
-        }
-
-        .custom-color {
-            color: #FF4343;
-        }
-
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
     </style>
 </head>
 
 <body>
-    <section class=" top-txt ">
-        <div class="head container ">
-            <div class="head-txt ">
-                <p>Welcome to our customer ordering management system, were happy to serve you.</p>
-            </div>
-            <div class="sing_in_up ">
+    <div class="topbar">
+        <div class="wrap">
+            <p>Welcome to Legit Busog. Order online and we'll have it ready for you.</p>
+            <div class="auth">
                 {% if user.is_authenticated %}
                 <div class="dropdown">
-                    <span><i class="fa fa-user-circle"></i> {{ user.first_name | title }}
-                        {{ user.last_name | title}}</span>
+                    <button type="button" aria-haspopup="true">
+                        <i class="fa fa-user-circle"></i> {{ user.first_name|title }} {{ user.last_name|title }}
+                    </button>
                     <div class="dropdown-content">
-                        <a href="{% url 'customer_index' %}" class="d-btn"><i class="fa fa-user"></i> Profile</a>
-                        <br>
-                        <a href="{% url 'customer_pending_order' %}" class="d-btn"><i class="fa fa-shopping-cart"></i>
-                            Manage Order</a>
-                        <br>
-                        <a href="{% url 'main_food' %}" class="d-btn"><i class="fa fa-shopping-bag"></i> Product
-                            List</a>
-                        <br>
-                        <a href="{% url 'logout' %}" class="d-btn"><i class="fa fa-sign-out"></i> Logout</a>
+                        <a href="{% url 'customer_index' %}"><i class="fa fa-user"></i> Profile</a>
+                        <a href="{% url 'customer_pending_order' %}"><i class="fa fa-shopping-cart"></i> Manage orders</a>
+                        <a href="{% url 'main_food' %}"><i class="fa fa-shopping-bag"></i> Product list</a>
+                        <a href="{% url 'logout' %}"><i class="fa fa-sign-out"></i> Log out</a>
                     </div>
                 </div>
                 {% else %}
-                <a href="{% url 'login' %}">SIGN IN</a>
-                <a href="{% url 'register' %}">SIGN UP</a>
+                <a href="{% url 'login' %}">Sign in</a>
+                <a href="{% url 'register' %}">Sign up</a>
                 {% endif %}
             </div>
         </div>
-    </section>
-    <nav class="navbar">
-        <div class="navbar-container">
-            <input type="checkbox" name="" id="checkbox">
-            <div class="hamburger-lines">
-                <span class="line line1"></span>
-                <span class="line line2"></span>
-                <span class="line line3"></span>
-            </div>
-            <ul class="menu-items">
+    </div>
+
+    <header class="navbar">
+        <div class="wrap">
+            <a href="#home" class="brand">
+                <img src="{% static 'img/logo.jpg' %}" alt="">
+                Legit Busog Restaurant
+            </a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fa fa-bars"></i>
+            </button>
+            <ul class="menu" id="menu">
                 <li><a href="#home">Home</a></li>
                 <li><a href="#collection">Categories</a></li>
                 <li><a href="{% url 'main_food' %}">Foods</a></li>
-                <li><a href="#foods">Top Sales</a></li>
+                <li><a href="#foods">Top sales</a></li>
                 <li><a href="{% url 'customer_placeorder_order' %}">Cart</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
-            <h1><img src="{% static 'img/logo.jpg' %}" width="30"> Legit Busog Restaurant</h1>
         </div>
-    </nav>
-    <div class="row">
+    </header>
+
+    {% if messages %}
+    <div class="wrap">
         {% for message in messages %}
         {% if message.tags == 'success' %}
-        <div class="alert alert-success" role="alert">
-            {{ message }}
-        </div>
+        <div class="alert alert-success" role="alert">{{ message }}</div>
         {% elif message.tags == 'error' %}
-        <div class="alert alert-danger" role="alert">
-            {{ message }}
-        </div>
+        <div class="alert alert-danger" role="alert">{{ message }}</div>
         {% endif %}
         {% endfor %}
     </div>
-    <section id="home">
+    {% endif %}
 
-        <div class="home_page ">
-            <div class="home_img">
-                <img src="{% static 'img/banner.jpg' %}" alt="img ">
-            </div>
-            <div class="home_txt ">
-                <p class="collection">Legit Busog</p>
-                <h2 style="color: #FF4343;">Your all day breakfast<br> adventure starts here.</h2>
-                <div class="home_label ">
-                    <p>A a popular restaurant chain located at<br>Zone-8 Bulan Sorsogon.</p>
+    <main>
+        <section id="home" class="hero">
+            <div class="wrap">
+                <div>
+                    <h1>Breakfast all day, made the way you like it.</h1>
+                    <p>Legit Busog is a popular restaurant in Zone 8, Bulan, Sorsogon. Pick your meal, order online, and skip the wait.</p>
+                    <a class="btn" href="{% url 'main_food' %}">Order now</a>
                 </div>
-                <button class="cutom-border-rad custom-bg"><a href="{% url 'main_food' %}">ORDER NOW</a><i
-                       class='bx bx-right-arrow-alt'></i></button>
-            </div>
-        </div>
-
-    </section>
-
-    <section id="collection">
-        <div class="header">
-            <h2>Food Category</h2>
-        </div>
-        <div class="collections ">
-            {% for cat in category %}
-            <div class="content">
-                {% if cat.img.url != null %}
-                <img src="{{ cat.img.url }}" style="border-radius: 10px; margin-bottom: 10px;" alt="img" />
-                {% else %}
-                <img src="{% static 'img/logo.jpg' %}" style="border-radius: 10px; margin-bottom: 10px;" alt="img" />
-                {% endif %}
-                <div class="img-content">
-                    <p>{{ cat.category_name }}</p>
-                    <button><a href="{% url 'view_product_category' cat.id %}">SHOW NOW</a></button>
+                <div class="hero-img">
+                    <img src="{% static 'img/banner.jpg' %}" alt="Dishes served at Legit Busog">
                 </div>
             </div>
-            {% endfor %}
-        </div>
-    </section>
-    <section id="foods">
-        <div class="header">
-            <h2>Best Seller</h2>
-        </div>
-        <div class="seller container">
-            <div class="best-seller">
-                {% for food in foods %}
-                {% if food.ratings >= 4.6 and food.ratings <= 5 %}
-                <div class="best-p1">
-                    <img src="{{ food.image.url }}" alt="img" style="border-radius: 10px; margin-bottom: 10px;">
-                    <div class="best-p1-txt">
-                        <div class="name-of-p">
-                            <p>{{ food.name }}</p>
+        </section>
+
+        <section id="collection">
+            <div class="wrap">
+                <h2 class="title">Food categories</h2>
+                <div class="grid">
+                    {% for cat in category %}
+                    <article class="cat">
+                        {% if cat.img %}
+                        <img src="{{ cat.img.url }}" alt="{{ cat.category_name }}" loading="lazy">
+                        {% else %}
+                        <img src="{% static 'img/logo.jpg' %}" alt="{{ cat.category_name }}" loading="lazy">
+                        {% endif %}
+                        <div class="cat-body">
+                            <p>{{ cat.category_name }}</p>
+                            <a class="btn ghost small" href="{% url 'view_product_category' cat.id %}">View</a>
                         </div>
-                        <div class="rating">
-                            {% if food.ratings <= 1.5 %}
-                            <span>{{ food.ratings |floatformat:1 }}/5.0</span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star"></span>
-                            <span class="fa fa-star"></span>
-                            <span class="fa fa-star"></span>
-                            <span class="fa fa-star"></span>
-                            {% elif food.ratings >= 1.6 and food.ratings <= 2.5 %}
-                            <span>{{ food.ratings |floatformat:1 }}/5.0</span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star"></span>
-                            <span class="fa fa-star"></span>
-                            <span class="fa fa-star"></span>
-                            {% elif food.ratings >= 2.6 and food.ratings <= 3.5 %}
-                            <span>{{ food.ratings |floatformat:1 }}/5.0</span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star"></span>
-                            <span class="fa fa-star"></span>
-                            {% elif food.ratings >= 3.6 and food.ratings <= 4.5 %}
-                            <span>{{ food.ratings |floatformat:1 }}/5.0</span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star"></span>
-                            {% elif food.ratings >= 4.6 and food.ratings <= 5 %}
-                            <span>{{ food.ratings |floatformat:1 }}/5.0</span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            <span class="fa fa-star checked"></span>
-                            {% endif %}
-                        </div>
-                        <div class="price">
-                            &#8369; {{ food.price }}
-                            <div class="colors">
-                                {% if food.availability == 0 %}
-                                <i class='red'>Unavailable</i>
-                                {% elif food.availability == 1 %}
-                                <i class='blue'>Available</i>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section id="foods">
+            <div class="wrap">
+                <h2 class="title">Best sellers</h2>
+                <div class="grid">
+                    {% for food in foods %}
+                    {% if food.ratings >= 4.6 and food.ratings <= 5 %}
+                    <article class="food">
+                        <img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy">
+                        <div class="food-body">
+                            <h3>{{ food.name }}</h3>
+                            <div class="rating-row">
+                                <span class="stars" style="--r: {{ food.ratings|stringformat:'f' }}" aria-hidden="true">★★★★★</span>
+                                <span>{{ food.ratings|floatformat:1 }} / 5.0</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price">&#8369;{{ food.price }}</span>
+                                {% if food.availability == 1 %}
+                                <span class="status ok">Available</span>
+                                {% else %}
+                                <span class="status no">Unavailable</span>
                                 {% endif %}
                             </div>
-                        </div>
-                        <div class="buy-now">
-                            {% if food.availability == 0 %}
-                            <button disabled><a>Buy Now</a></button>
-                            {% elif food.availability == 1 %}
-                            <button><a href="{% url 'main_food_show' food.id %}">Buy Now</a></button>
+                            {% if food.availability == 1 %}
+                            <a class="btn" href="{% url 'main_food_show' food.id %}">Buy now</a>
+                            {% else %}
+                            <button class="btn" disabled>Buy now</button>
                             {% endif %}
                         </div>
-                    </div>
+                    </article>
+                    {% endif %}
+                    {% endfor %}
                 </div>
-                {% endif %}
-                {% endfor %}
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="contact">
-        <div class="contact container">
-            <div class="map">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d973.1797431736345!2d123.87809846962472!3d12.666422207693135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33a0d7b6e4e3f599%3A0x3ab760e4ad620704!2sLEGIT%20BUSOG%20Yvonne&#39;s%20Food%20House!5e0!3m2!1sen!2sph!4v1693751930953!5m2!1sen!2sph"
-                        width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
-
-            <form action="" method="POST">
-                {% csrf_token %}
-                <div class="form">
-                    <div class="form-txt">
-                        <h4>INFORMATION</h4>
-                        <h1>Contact Us</h1>
-                        <span>As you might expect of a our Restaurant. It's Located at listed below and for more info
-                            you can contact us.</span>
-                        <h3>PH</h3>
-                        <p>161 T. De Castro Street, Bulan, Sorsogon<br>+639275621240</p>
-                        <h3>Philippines</h3>
-                        <p>MV8H+HF Bulan, Sorsogon<br>4706</p>
-                    </div>
-                    <div class="form-details">
-                        <input type="text" name="name" id="name" placeholder="Name" required>
-                        <input type="email" name="email" id="email" placeholder="Email" required>
-                        <textarea name="message" id="message" cols="52" rows="7" placeholder="Message"
-                                  required></textarea>
-                        <button class="cutom-border-rad" type="submit">SEND MESSAGE</button>
-                    </div>
+        <section id="contact">
+            <div class="wrap contact">
+                <div class="map">
+                    <iframe title="Legit Busog location map"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d973.1797431736345!2d123.87809846962472!3d12.666422207693135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33a0d7b6e4e3f599%3A0x3ab760e4ad620704!2sLEGIT%20BUSOG%20Yvonne&#39;s%20Food%20House!5e0!3m2!1sen!2sph!4v1693751930953!5m2!1sen!2sph"
+                        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
-            </form>
-        </div>
-    </section>
+                <div>
+                    <h2 class="title">Contact us</h2>
+                    <div class="info">
+                        <p><i class="fa fa-map-marker"></i> 161 T. De Castro Street, Bulan, Sorsogon 4706</p>
+                        <p><i class="fa fa-phone"></i> +63 927 562 1240</p>
+                    </div>
+                    <form action="" method="POST">
+                        {% csrf_token %}
+                        <input type="text" name="name" id="name" placeholder="Your name" autocomplete="name" required>
+                        <input type="email" name="email" id="email" placeholder="Your email" autocomplete="email" required>
+                        <textarea name="message" id="message" rows="6" placeholder="How can we help?" required></textarea>
+                        <button class="btn" type="submit">Send message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <footer>
-        <div class="f-design">
-            <div class="f-design-txt container">
-                <p>Design and Code by BSIT-Capstone Project</p>
-            </div>
+        <div class="wrap">
+            <p>Design and code by BSIT Capstone Project</p>
         </div>
     </footer>
-    <script src="../static/js/script.js"></script>
+
+    <script>
+        const toggle = document.getElementById('menuToggle');
+        const menu = document.getElementById('menu');
+        toggle.addEventListener('click', () => {
+            const open = menu.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', open);
+        });
+        menu.addEventListener('click', e => {
+            if (e.target.tagName === 'A') { menu.classList.remove('open'); toggle.setAttribute('aria-expanded', false); }
+        });
+    </script>
 </body>
 
 </html>

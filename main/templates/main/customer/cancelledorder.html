@@ -19,8 +19,8 @@ List of Cancelled Order
 
     <div class="card">
         <div class="card-body">
-            <div class="table-responsive">
-                <table id="example" class="table">
+            <div class="table-responsive customer-mobile-table-wrap cancelled-order-table-wrap">
+                <table id="example" class="table customer-mobile-table cancelled-order-table">
                     <thead>
                         <tr>
                             <th>Date Ordered</th>
@@ -33,72 +33,66 @@ List of Cancelled Order
                             <th class="text-center">Action</th>
                         </tr>
                     </thead>
-                    {% for t in trans %}
                     <tbody>
+                        {% for t in transaction %}
                         <tr>
-                            <td>{{ t.date_created }}</td>
-                            <td>{{ t.transaction_id }}</td>
-                            <td>
-                                {% if tran.user.personinfo.image %}
-                                <a href="{{ tran.user.personinfo.image.url }}">
-                                    <img width="50" src="{{ tran.user.personinfo.image.url }}">
+                            <td data-label="Date Ordered">{{ t.date_created }}</td>
+                            <td data-label="Order No.">{{ t.transaction_id }}</td>
+                            <td data-label="Image">
+                                {% if t.user.personinfo.image %}
+                                <a href="{{ t.user.personinfo.image.url }}">
+                                    <img width="50" src="{{ t.user.personinfo.image.url }}" alt="{{ t.user.get_full_name }}">
                                 </a>
                                 {% else %}
-                                <img src="{% static 'img/no-profile.png' %}" width="50">
+                                <img src="{% static 'img/no-profile.png' %}" width="50" alt="{{ t.user.get_full_name }}">
                                 {% endif %}
                             </td>
-                            <td>{{ t.user.first_name | title }} {{ t.user.last_name | title }}</td>
-
-                            <td>{{ t.order_mode }}</td>
-                            <td>{{ t.status }}</td>
-                            <td>{{ t.total_amount}}</td>
-                            <td class="text-center">
-                                <a class="btn btn-sm btn-info text-white" data-bs-toggle="modal" id=""
-                                   data-bs-target="#cancelled{{ order.id }}">
-                                    <i data-feather="eye"></i>
-                                </a>
+                            <td data-label="Customer">{{ t.user.first_name|title }} {{ t.user.last_name|title }}</td>
+                            <td data-label="Order Mode">{{ t.order_mode }}</td>
+                            <td data-label="Status">{{ t.status }}</td>
+                            <td data-label="Total Amount">{{ t.total_amount }}</td>
+                            <td class="text-center" data-label="Action">
+                                <button class="btn btn-sm btn-info text-white" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#cancelled{{ t.id }}"
+                                        aria-label="View cancellation reason for order {{ t.transaction_id }}">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                    <span class="d-lg-none">View reason</span>
+                                </button>
                             </td>
                         </tr>
+                        {% endfor %}
                     </tbody>
-                    <!-- Cancelled message modal -->
-                    <div class="modal fade" id="cancelled{{ order.id }}">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form action="" method="post" id="app_frm">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="exampleModalLabel">Cancelled Order</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <input name="id" type="hidden">
-                                        <p>Order has been cancelled due to following reason/s: {{ t.cancel_reason }}
-                                        </p>
-                                    </div>
-                                    <div class="modal-footer float-end">
-                                        <a class="btn btn-cancel" data-bs-dismiss="modal" aria-label="Close">OK</a>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
                 </table>
             </div>
         </div>
     </div>
 </div>
 
+    {% for t in transaction %}
+    <div class="modal fade" id="cancelled{{ t.id }}" tabindex="-1" aria-labelledby="cancelledTitle{{ t.id }}" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelledTitle{{ t.id }}">Cancelled Order</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Order {{ t.transaction_id }} was cancelled for the following reason:</p>
+                    <p class="cancelled-order-reason">{{ t.cancel_reason }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-dark" type="button" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
 {% endblock %}
 {% block javascripts %}
 <script>
     $(document).ready(function () {
         $('#example').dataTable();
-    });
-    $('#delModal').on('show.bs.modal', function (e) {
-        var opener = e.relatedTarget;
-        var id = $(opener).attr('id');
-        $('#delete_frm').find('[name="id"]').val(id);
     });
 </script>
 {% endblock javascripts %}

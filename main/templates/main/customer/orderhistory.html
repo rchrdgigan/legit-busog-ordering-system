@@ -9,6 +9,7 @@
 <header>
     <h1>Your Order History</h1>
 </header>
+{% include 'main/customer/order-navigation.html' with active='history' %}
 <div class="content mt-2">
     <div class="page-header">
         <div class="page-title">
@@ -19,8 +20,8 @@
 
     <div class="card">
         <div class="card-body">
-            <div class="table-responsive">
-                <table id="example" class="table">
+            <div class="table-responsive customer-mobile-table-wrap">
+                <table id="example" class="table customer-mobile-table">
                     <thead>
                         <tr>
                             <th>Order No.</th>
@@ -30,26 +31,29 @@
                             <th class="text-center">Action</th>
                         </tr>
                     </thead>
-                    {% for tran in trans %}
                     <tbody>
+                    {% for tran in trans %}
                         <tr>
-                            <td>{{ tran.transaction_id }}</td>
-                            <td>{{ tran.order_mode }}</td>
+                            <td data-label="Order No.">{{ tran.transaction_id }}</td>
+                            <td data-label="Order Mode">{{ tran.order_mode }}</td>
                             {% if tran.status == 'Completed' %}
-                            <td class="text-success">{{ tran.status }}</td>
+                            <td class="text-success" data-label="Status">{{ tran.status }}</td>
                             {% else %}
-                            <td class="text-secondary">{{ tran.status }}</td>
+                            <td class="text-secondary" data-label="Status">{{ tran.status }}</td>
                             {% endif %}
-                            <td>{{ tran.total_amount }}</td>
-                            <td class="text-center">
-                                <a class="btn btn-sm btn-info"
-                                   href="{% url 'customer_view_rate_order' tran.transaction_id %}">
-                                    <i data-feather="eye"></i>
-                                </a>
+                            <td data-label="Total Amount">{{ tran.total_amount }}</td>
+                            <td class="text-center" data-label="Action">
+                                <div class="customer-mobile-table-actions">
+                                    <a class="btn btn-sm btn-info"
+                                       href="{% url 'customer_view_rate_order' tran.transaction_id %}"
+                                       aria-label="View order {{ tran.transaction_id }}">
+                                        <i data-feather="eye"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
-                    </tbody>
                     {% endfor %}
+                    </tbody>
                 </table>
             </div>
         </div>

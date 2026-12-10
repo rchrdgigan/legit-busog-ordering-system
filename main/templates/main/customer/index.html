@@ -1,56 +1,74 @@
 {% extends '../customer-layout.html' %}
 {% load static %}
 
-{% block stylesheets %}
-<link rel="stylesheet" href="{% static 'css/custom-style.css' %}">
-{% endblock stylesheets %}
-
 {% block content %}
-<div class="row">
-    {% for message in messages %}
-    {% if message.tags == 'success' %}
-    <div class="alert alert-success" role="alert">
-        {{ message }}
-    </div>
-    {% elif message.tags == 'error' %}
-    <div class="alert alert-danger" role="alert">
-        {{ message }}
-    </div>
-    {% endif %}
-    {% endfor %}
-</div>
-<header>
-    <h1>Welcome to your profile!</h1>
-</header>
-<div class="container">
-    <div class="dropdown">
-        <button class="btn btn-das2" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
-                aria-expanded="false">
-            <i data-feather="more-horizontal"></i>
-        </button>
-        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-            <li> <a class="dropdown-item" href="{% url 'customer_profile_edit' user.id %}"><i class="me-2"
-                       data-feather="user"></i> Edit Profile Information</a></li>
-            <li> <a class="dropdown-item" href="{% url 'customer_change_picture' user.id %}"><i class="me-2"
-                       data-feather="image"></i> Change Profile Picture</a></li>
-            <li> <a class="dropdown-item" href="{% url 'change_password' %}"><i class="me-2" data-feather="key"></i>
-                    Change Password</a></li>
-        </ul>
-    </div>
-    <div class="profile-picture">
-        {% if person.image %}
-        <img src="{{ person.image.url }}" alt="img">
-        {% else %}
-        <img src="{% static 'img/no-profile.png' %}" alt="img">
-        {% endif %}
-    </div>
-    <div class="profile-info">
-        <h2>{{ user.first_name | title }} {{ user.last_name | title }}</h2>
-        <p>Location: {{ person.address }}</p>
-        <p>Email: {{ user.email }}</p>
-        <p>Date of Birth: {{ person.dob }}</p>
-        <!-- concatenate mo padi an number na ten digits dida sa contact -->
-        <p>Contact: {{ person.contact }}</p>
-    </div>
+<div class="customer-profile-page">
+    <section class="profile-welcome">
+        <span class="profile-eyebrow">YOUR ACCOUNT</span>
+        <h1>Good to see you, {{ user.first_name|title }}.</h1>
+        <p>Manage your profile details and keep your account up to date.</p>
+    </section>
+
+    <section class="profile-card" aria-label="Customer profile">
+        <div class="profile-cover">
+            <span>LEGIT BUSOG CUSTOMER</span>
+        </div>
+        <div class="profile-card-body">
+            <div class="profile-identity">
+                <div class="profile-avatar">
+                    {% if person.image %}
+                    <img src="{{ person.image.url }}" alt="{{ user.first_name }} {{ user.last_name }}">
+                    {% else %}
+                    <img src="{% static 'img/no-profile.png' %}" alt="{{ user.first_name }} {{ user.last_name }}">
+                    {% endif %}
+                </div>
+                <div class="profile-name">
+                    <span class="profile-status"><i class="fa fa-check-circle" aria-hidden="true"></i> Customer account</span>
+                    <h2>{{ user.first_name|title }} {{ user.last_name|title }}</h2>
+                    <p>{{ user.email }}</p>
+                </div>
+            </div>
+            <div class="profile-actions" aria-label="Profile actions">
+                <a class="profile-action profile-action-primary" href="{% url 'customer_profile_edit' user.id %}">
+                    <i class="fa fa-pencil" aria-hidden="true"></i> Edit profile
+                </a>
+                <a class="profile-action" href="{% url 'customer_change_picture' user.id %}">
+                    <i class="fa fa-camera" aria-hidden="true"></i> Update photo
+                </a>
+                <a class="profile-action" href="{% url 'change_password' %}">
+                    <i class="fa fa-lock" aria-hidden="true"></i> Change password
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-details-section" aria-labelledby="profile-details-title">
+        <div class="profile-section-heading">
+            <div>
+                <span class="profile-eyebrow">PERSONAL INFORMATION</span>
+                <h2 id="profile-details-title">Profile details</h2>
+            </div>
+            <a href="{% url 'customer_profile_edit' user.id %}">Edit details <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        <dl class="profile-details">
+            <div class="profile-detail">
+                <span class="profile-detail-icon"><i class="fa fa-map-marker" aria-hidden="true"></i></span>
+                <div><dt>Address</dt><dd>{{ person.address|default:"Not provided" }}</dd></div>
+            </div>
+            <div class="profile-detail">
+                <span class="profile-detail-icon"><i class="fa fa-envelope" aria-hidden="true"></i></span>
+                <div><dt>Email address</dt><dd>{{ user.email|default:"Not provided" }}</dd></div>
+            </div>
+            <div class="profile-detail">
+                <span class="profile-detail-icon"><i class="fa fa-calendar" aria-hidden="true"></i></span>
+                <div><dt>Date of birth</dt><dd>{{ person.dob|date:"F j, Y"|default:"Not provided" }}</dd></div>
+            </div>
+            <div class="profile-detail">
+                <span class="profile-detail-icon"><i class="fa fa-phone" aria-hidden="true"></i></span>
+                <div><dt>Contact number</dt><dd>{{ person.contact|default:"Not provided" }}</dd></div>
+            </div>
+        </dl>
+    </section>
 </div>
 {% endblock %}

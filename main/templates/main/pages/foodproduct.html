@@ -10,10 +10,14 @@ List of Food
 {% endblock stylesheets %}
 
 {% block content %}
-<section id="search" class="container2">
-    <form method="get">
-        <input type="search" name="search" class="search" placeholder="Search Food Name">
-    </form>
+<section id="search">
+    <div class="row justify-content-center mx-0">
+        <div class="col-md-6 px-0">
+            <form method="get">
+                <input type="search" name="search" class="search form-control" placeholder="Search Food Name" value="{{ request.GET.search }}">
+            </form>
+        </div>
+    </div>
 </section>
 
 <section id="foods">

@@ -9,55 +9,7 @@
 	<h1>Your Completed Order</h1>
 </header>
 
-<style>
-	* {
-		margin: 0;
-		padding: 0;
-	}
-
-	.rate {
-		float: left;
-		height: 46px;
-		padding: 0 10px;
-	}
-
-	.rate:not(:checked)>input {
-		position: absolute;
-		top: -9999px;
-	}
-
-	.rate:not(:checked)>label {
-		float: right;
-		width: 1em;
-		overflow: hidden;
-		white-space: nowrap;
-		cursor: pointer;
-		font-size: 30px;
-		color: #ccc;
-	}
-
-	.rate:not(:checked)>label:before {
-		content: "★ ";
-	}
-
-	.rate>input:checked~label {
-		color: #ffc700;
-	}
-
-	.rate:not(:checked)>label:hover,
-	.rate:not(:checked)>label:hover~label {
-		color: #deb217;
-	}
-
-	.rate>input:checked+label:hover,
-	.rate>input:checked+label:hover~label,
-	.rate>input:checked~label:hover,
-	.rate>input:checked~label:hover~label,
-	.rate>label:hover~input:checked~label {
-		color: #c59b08;
-	}
-
-</style>
+{% include 'main/customer/order-navigation.html' with active='completed' %}
 
 <div class="container">
 	<div class="row">
@@ -73,17 +25,6 @@
 		{% endif %}
 		{% endfor %}
 	</div>
-	<div class="col-12 mx-auto col-md-10">
-		<div class="d-flex justify-content-around bd-highlight">
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_pending_order' %}" class="btn btn-primary p-2"><i
-					   class="fa fa-clock"></i><br> Pending</a></div>
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_process_order' %}" class="btn btn-primary p-2"><i
-					   class="fa fa-spinner"></i><br> In-process</a></div>
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_completed_order' %}" class="btn btn-warning p-2"><i
-					   class="fa fa-check-circle"></i><br> Completed</a></div>
-		</div>
-	</div>
-
 	<div class="content mt-2">
 		<div class="page-header">
 			<div class="page-title">
@@ -94,8 +35,8 @@
 
 		<div class="card">
 			<div class="card-body">
-				<div class="table-responsive">
-					<table id="example" class="table">
+				<div class="table-responsive customer-mobile-table-wrap">
+					<table id="example" class="table customer-mobile-table">
 						<thead>
 							<tr>
 								<th>Date Ordered</th>
@@ -106,23 +47,26 @@
 								<th class="text-center">Action</th>
 							</tr>
 						</thead>
-						{% for tran in trans %}
 						<tbody>
+						{% for tran in trans %}
 							<tr>
-								<td>{{ tran.date_created }}</td>
-								<td>{{ tran.transaction_id }}</td>
-								<td>{{ tran.order_mode }}</td>
-								<td class="text-success">{{ tran.status }}</td>
-								<td>{{ tran.total_amount }}</td>
-								<td class="text-center">
-									<a class="btn btn-sm btn-info"
-									   href="{% url 'customer_view_rate_order' tran.transaction_id %}">
-										<i data-feather="eye"></i>
-									</a>
+								<td data-label="Date Ordered">{{ tran.date_created }}</td>
+								<td data-label="Order No.">{{ tran.transaction_id }}</td>
+								<td data-label="Order Mode">{{ tran.order_mode }}</td>
+								<td class="text-success" data-label="Status">{{ tran.status }}</td>
+								<td data-label="Total Amount">{{ tran.total_amount }}</td>
+								<td class="text-center" data-label="Action">
+									<div class="customer-mobile-table-actions">
+										<a class="btn btn-sm btn-info"
+										   href="{% url 'customer_view_rate_order' tran.transaction_id %}"
+										   aria-label="View order {{ tran.transaction_id }}">
+											<i data-feather="eye"></i>
+										</a>
+									</div>
 								</td>
 							</tr>
-						</tbody>
 						{% endfor %}
+						</tbody>
 					</table>
 				</div>
 			</div>

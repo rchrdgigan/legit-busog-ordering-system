@@ -1,136 +1,125 @@
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
+    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home Page</title>
-    {% load static %}
+    <title>{% block title %}Legit Busog Restaurant{% endblock title %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/css/bootstrap.min.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <style>
-        .checked {
-            color: orange;
-        }
-
-        .dropdown {
-            display: block;
-
-        }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #000;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-            padding: 12px 16px;
-            z-index: 222;
-        }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        .d-btn {
-            margin: 10px;
-        }
-
-    </style>
     {% block stylesheets %}{% endblock stylesheets %}
+    <link rel="stylesheet" href="{% static 'css/pages-theme.css' %}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 </head>
-
 <body>
-    <section class=" top-txt ">
-        <div class="head container ">
-            <div class="head-txt ">
-                <p>Welcome to our customer ordering management system, were happy to serve you.</p>
-            </div>
-            <div class="sing_in_up ">
+    <div class="topbar">
+        <div class="wrap">
+            <p>Welcome to Legit Busog. Order online and we'll have it ready for you.</p>
+            <div class="auth">
                 {% if user.is_authenticated %}
                 <div class="dropdown">
-                    <span><i class="fa fa-user-circle"></i> {{ user.first_name | title }}
-                        {{ user.last_name | title}}</span>
+                    <button type="button" aria-haspopup="true">
+                        <i class="fa fa-user-circle"></i> {{ user.first_name|title }} {{ user.last_name|title }}
+                    </button>
                     <div class="dropdown-content">
-                        <a href="{% url 'customer_index' %}" class="d-btn"><i class="fa fa-user"></i> Profile</a>
-                        <br>
-                        <a href="{% url 'customer_pending_order' %}" class="d-btn"><i class="fa fa-shopping-cart"></i>
-                            Manage Order</a>
-                        <br>
-                        <a href="{% url 'main_food' %}" class="d-btn"><i class="fa fa-shopping-bag"></i> Product
-                            List</a>
-                        <br>
-                        <a href="{% url 'logout' %}" class="d-btn"><i class="fa fa-sign-out"></i> Logout</a>
+                        <a href="{% url 'customer_index' %}"><i class="fa fa-user"></i> Profile</a>
+                        <a href="{% url 'customer_pending_order' %}"><i class="fa fa-shopping-cart"></i> Manage orders</a>
+                        <a href="{% url 'main_food' %}"><i class="fa fa-shopping-bag"></i> Product list</a>
+                        <a href="{% url 'logout' %}"><i class="fa fa-sign-out"></i> Log out</a>
                     </div>
                 </div>
                 {% else %}
-                <a href="{% url 'login' %}">SIGN IN</a>
-                <a href="{% url 'register' %}">SIGN UP</a>
+                <a href="{% url 'login' %}">Sign in</a>
+                <a href="{% url 'register' %}">Sign up</a>
                 {% endif %}
             </div>
         </div>
-    </section>
-    <nav class="navbar">
-        <div class="navbar-container">
-            <input type="checkbox" name="" id="checkbox">
-            <div class="hamburger-lines">
-                <span class="line line1"></span>
-                <span class="line line2"></span>
-                <span class="line line3"></span>
-            </div>
-            <ul class="menu-items">
+    </div>
+
+    <header class="navbar">
+        <div class="wrap navbar-container">
+            <a href="/#home" class="brand">
+                <img src="{% static 'img/logo.jpg' %}" alt="">
+                Legit Busog Restaurant
+            </a>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mainMenu" aria-expanded="false">
+                <i class="fa fa-bars" aria-hidden="true"></i>
+            </button>
+            <ul class="menu-items" id="mainMenu">
                 <li><a href="/#home">Home</a></li>
                 <li><a href="/#collection">Categories</a></li>
                 <li><a href="{% url 'main_food' %}">Foods</a></li>
-                <li><a href="/#foods">Top Sales</a></li>
+                <li><a href="/#foods">Top sales</a></li>
                 <li><a href="{% url 'customer_placeorder_order' %}">Cart</a></li>
                 <li><a href="/#contact">Contact</a></li>
             </ul>
-            <h1 class="header-logo"><img src="{% static 'img/logo.jpg' %}" width="30"> Legit Busog Restaurant</h1>
         </div>
-    </nav>
+    </header>
 
-    {% block content %}
-    {% endblock %}
+    <main class="page-main">
+        {% block content %}{% endblock %}
+    </main>
 
-    <section id="contact">
-        <div class="contact container">
+    <section id="contact" class="contact-section">
+        <div class="wrap contact">
             <div class="map">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d973.1797431736345!2d123.87809846962472!3d12.666422207693135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33a0d7b6e4e3f599%3A0x3ab760e4ad620704!2sLEGIT%20BUSOG%20Yvonne&#39;s%20Food%20House!5e0!3m2!1sen!2sph!4v1693751930953!5m2!1sen!2sph"
-                        width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <iframe title="Legit Busog location map"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d973.1797431736345!2d123.87809846962472!3d12.666422207693135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33a0d7b6e4e3f599%3A0x3ab760e4ad620704!2sLEGIT%20BUSOG%20Yvonne&#39;s%20Food%20House!5e0!3m2!1sen!2sph!4v1693751930953!5m2!1sen!2sph"
+                    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
-            <form action="https://formspree.io/f/xzbowpjq" method="POST">
-                <div class="form">
-                    <div class="form-txt">
-                        <h4>INFORMATION</h4>
-                        <h1>Contact Us</h1>
-                        <span>As you might expect of a our Restaurant. It's Located at listed bellow and for more info
-                            you can contact us.</span>
-                        <h3>PH</h3>
-                        <p>161 T. De Castro Street, Bulan, Sorsogon<br>+639275621240</p>
-                        <h3>Philippines</h3>
-                        <p>MV8H+HF Bulan, Sorsogon<br>4706</p>
-                    </div>
-                    <div class="form-details">
-                        <input type="text" name="name" id="name" placeholder="Name" required>
-                        <input type="email" name="email" id="email" placeholder="Email" required>
-                        <textarea name="message" id="message" cols="52" rows="7" placeholder="Message"
-                                  required></textarea>
-                        <button>SEND MESSAGE</button>
-                    </div>
+            <div>
+                <h2>Contact us</h2>
+                <div class="info">
+                    <p><i class="fa fa-map-marker"></i> 161 T. De Castro Street, Bulan, Sorsogon 4706</p>
+                    <p><i class="fa fa-phone"></i> +63 927 562 1240</p>
                 </div>
-            </form>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <input type="text" name="name" id="name" placeholder="Your name" autocomplete="name" required>
+                    <input type="email" name="email" id="email" placeholder="Your email" autocomplete="email" required>
+                    <textarea name="message" id="message" rows="5" placeholder="How can we help?" required></textarea>
+                    <button class="btn" type="submit">Send message</button>
+                </form>
+            </div>
         </div>
     </section>
+
     <footer>
-        <div class="f-design">
-            <div class="f-design-txt container">
-                <p style="color:white">Design and Code by BSIT-Capstone Project</p>
-            </div>
+        <div class="wrap">
+            <p>Design and code by BSIT Capstone Project</p>
         </div>
     </footer>
-</body>
+    {% block javascripts %}{% endblock javascripts %}
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const mainMenu = document.getElementById('mainMenu');
 
+        if (menuToggle && mainMenu) {
+            menuToggle.addEventListener('click', () => {
+                const open = mainMenu.classList.toggle('open');
+                menuToggle.setAttribute('aria-expanded', open);
+                menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            });
+
+            mainMenu.addEventListener('click', (event) => {
+                if (event.target.closest('a')) {
+                    mainMenu.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    menuToggle.setAttribute('aria-label', 'Open menu');
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 820) {
+                    mainMenu.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+    </script>
+</body>
 </html>
-{% block javascripts %}{% endblock javascripts %}

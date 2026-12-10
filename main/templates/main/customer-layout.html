@@ -1,150 +1,148 @@
 {% load static %}
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %}</title>
+    <title>{% block title %}Customer Account | Legit Busog Restaurant{% endblock title %}</title>
     <link rel="stylesheet" href="{% static 'vendor/css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/css/animate.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="{% static 'vendor/css/dataTables.bootstrap4.min.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/plugins/fontawesome/css/fontawesome.min.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/plugins/fontawesome/css/all.min.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/css/style.css' %}">
     {% block stylesheets %}{% endblock stylesheets %}
+    <link rel="stylesheet" href="{% static 'css/customer-theme.css' %}">
 </head>
-<style>
-    .logo img {
-        height: 60px;
-    }
-
-</style>
-
-<body>
-    <!-- <div id="global-loader">
-        <div class="whirly-loader"> </div>
-    </div> -->
-    <div class="main-wrapper">
-        <!-- start header -->
-        <div class="header">
-            <div class="header-left active" style="overflow:hidden">
-                <a href="/#home" class="logo">
-                    <img src="{% static 'img/logo-small.jpg' %}" alt="">
-                </a>
-                <a href="/#home" class="logo-small">
-                    <img src="{% static 'img/logo.jpg' %}" alt="">
-                </a>
-                <a id="toggle_btn" href="javascript:void(0);">
-                </a>
-            </div>
-
-            <!-- burger sa jollibee -->
-            <a id="mobile_btn" class="mobile_btn" href="#sidebar">
-                <span class="bar-icon">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </span>
-            </a>
-
-            <ul class="nav user-menu">
-                <li class="nav-item dropdown has-arrow main-drop">
-                    <a href="javascript:void(0);" class="dropdown-toggle nav-link userset" data-bs-toggle="dropdown"
-                       aria-expanded="false">
-
-                        <span class="user-img">
-                            <span class="status online"></span>
-                        </span>
-                        <small class="p-2">{{ user.first_name | title }} {{ user.last_name | title}}</small>
-                        <i class="fa fa-ellipsis-v"></i>
-                    </a>
-                    <div class="dropdown-menu menu-drop-user">
-                        <div class="profilename">
-                            <div class="profileset">
-                                <span class="user-img">
-                                    <!-- sub profile imge -->
-                                    <img src="{% static 'img/no-profile.png' %}" alt="img">
-                                    <span class="status online"></span></span>
-                                <div class="profilesets">
-                                    <h6>{{ user.first_name }}</h6>
-                                    <h5>Customer</h5>
-                                </div>
-                            </div>
-                            <hr class="m-0">
-                            <a class="dropdown-item" href="/"> <i class="me-2" data-feather="home"></i> Home Page</a>
-                            <a type="button" class="dropdown-item" href="{% url 'change_password' %}">
-                                <i class="fa fa-key me-2"></i> Change Password
-                            </a>
-                            <hr class="m-0">
-                            <a class="dropdown-item logout pb-0" href="{% url 'logout' %}"><i
-                                   data-feather="log-out"></i>Logout</a>
-                        </div>
+<body class="customer-theme">
+    <div class="topbar">
+        <div class="wrap">
+            <p>Welcome to Legit Busog. Order online and we'll have it ready for you.</p>
+            <div class="auth">
+                {% if user.is_authenticated %}
+                <div class="dropdown customer-user-dropdown">
+                    <button type="button" aria-haspopup="true">
+                        <i class="fa fa-user-circle"></i>
+                        {{ user.first_name|title }} {{ user.last_name|title }}
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="{% url 'customer_index' %}"><i class="fa fa-user"></i> Profile</a>
+                        <a href="{% url 'customer_pending_order' %}"><i class="fa fa-shopping-cart"></i> Manage orders</a>
+                        <a href="{% url 'main_food' %}"><i class="fa fa-shopping-bag"></i> Product list</a>
+                        <a href="{% url 'change_password' %}"><i class="fa fa-key"></i> Change password</a>
+                        <a href="{% url 'logout' %}"><i class="fa fa-sign-out"></i> Log out</a>
                     </div>
-                </li>
-            </ul>
-
-            <!-- sidebar para sa mobile -->
-            <div class="dropdown mobile-user-menu">
-                <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
-                   aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
-                <div class="dropdown-menu dropdown-menu-right">
-                    <a class="dropdown-item" href="/">Home Page</a>
-                    <a class="dropdown-item" href="{% url 'change_password' %}">Change Password</a>
-                    <a class="dropdown-item" href="{% url 'logout' %}">Logout</a>
-
-                    <!-- form para sa logout -->
-                    <form id="logout-form-mob" action="" method="POST" class="d-none">
-                    </form>
                 </div>
-            </div>
-
-        </div>
-        <!-- start sidebar -->
-        <div class="sidebar" id="sidebar">
-            <div class="sidebar-inner slimscroll">
-                <div id="sidebar-menu" class="sidebar-menu">
-                    <ul>
-                        {% url 'customer_index' as customer_index_url %}
-                        <li class="{% if request.path == customer_index_url %}active{% endif %}"><a href="{% url 'customer_index' %}"><i class="me-2"
-                                   data-feather="user"></i><span>Profile</span></a></li>
-                        <li class="submenu">
-                            <a href="javascript:void(0);"><i class="me-2" data-feather="shopping-cart"></i><span>My
-                                    Order</span> <span class="menu-arrow"></span></a>
-                            <ul>
-                                {% url 'customer_pending_order' as customer_pending_order_url %}
-                                <li><a class="{% if request.path == customer_pending_order_url %}active{% endif %}" href="{% url 'customer_pending_order' %}">Pending</span></a></li>
-                                {% url 'customer_process_order' as customer_process_order_url %}
-                                <li><a class="{% if request.path == customer_process_order_url %}active{% endif %}" href="{% url 'customer_process_order' %}">Processing</span></a></li>
-                                {% url 'customer_completed_order' as customer_completed_order_url %}
-                                <li><a class="{% if request.path == customer_completed_order_url %}active{% endif %}" href="{% url 'customer_completed_order' %}">Completed</span></a></li>
-                                {% url 'customer_cancelled_order' as customer_cancelled_order_url %}
-                                <li><a class="{% if request.path == customer_cancelled_order_url %}active{% endif %}" href="{% url 'customer_cancelled_order' %}">Cancelled</span></a></li>
-                            </ul>
-                        </li>
-                        {% url 'customer_history_order' as customer_history_order_url %}
-                        <li><a class="{% if request.path == customer_history_order_url %}active{% endif %}" href="{% url 'customer_history_order' %}"><i class="me-2"
-                                   data-feather="clipboard"></i><span>Order History</span></a></li>
-                    </ul>
-                </div>
+                {% else %}
+                <a href="{% url 'login' %}">Sign in</a>
+                <a href="{% url 'register' %}">Sign up</a>
+                {% endif %}
             </div>
         </div>
-        <main class="py-4">
-            <div class="page-wrapper">
-                {% block content %}
-                {% endblock %}
-            </div>
-        </main>
     </div>
 
+    <header class="navbar customer-navbar">
+        <div class="wrap navbar-container">
+            <a href="/#home" class="brand">
+                <img src="{% static 'img/logo.jpg' %}" alt="">
+                Legit Busog Restaurant
+            </a>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mainMenu" aria-expanded="false">
+                <i class="fa fa-bars" aria-hidden="true"></i>
+            </button>
+            <ul class="menu-items" id="mainMenu">
+                <li><a href="/#home">Home</a></li>
+                <li><a href="/#collection">Categories</a></li>
+                <li><a href="{% url 'main_food' %}">Foods</a></li>
+                <li><a href="{% url 'customer_placeorder_order' %}">Cart</a></li>
+                <li><a href="/#contact">Contact</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="customer-main">
+        <div class="customer-shell">
+            <aside class="customer-sidebar">
+                <div class="customer-sidebar-profile">
+                    {% if person.image %}
+                    <img src="{{ person.image.url }}" alt="{{ user.first_name }}">
+                    {% else %}
+                    <img src="{% static 'img/no-profile.png' %}" alt="{{ user.first_name }}">
+                    {% endif %}
+                    <div>
+                        <strong>{{ user.first_name|title }} {{ user.last_name|title }}</strong>
+                        <span>Customer</span>
+                    </div>
+                </div>
+                <nav aria-label="Customer account">
+                    {% url 'customer_index' as customer_index_url %}
+                    <a class="{% if request.path == customer_index_url %}active{% endif %}" href="{% url 'customer_index' %}">
+                        <i class="fa fa-user"></i><span>Profile</span>
+                    </a>
+                    <span class="customer-nav-label">My Orders</span>
+                    {% url 'customer_pending_order' as customer_pending_order_url %}
+                    <a class="{% if request.path == customer_pending_order_url %}active{% endif %}" href="{% url 'customer_pending_order' %}">
+                        <i class="fa fa-clock-o"></i><span>Pending</span>
+                    </a>
+                    {% url 'customer_process_order' as customer_process_order_url %}
+                    <a class="{% if request.path == customer_process_order_url %}active{% endif %}" href="{% url 'customer_process_order' %}">
+                        <i class="fa fa-spinner"></i><span>Processing</span>
+                    </a>
+                    {% url 'customer_completed_order' as customer_completed_order_url %}
+                    <a class="{% if request.path == customer_completed_order_url %}active{% endif %}" href="{% url 'customer_completed_order' %}">
+                        <i class="fa fa-check-circle"></i><span>Completed</span>
+                    </a>
+                    {% url 'customer_cancelled_order' as customer_cancelled_order_url %}
+                    <a class="{% if request.path == customer_cancelled_order_url %}active{% endif %}" href="{% url 'customer_cancelled_order' %}">
+                        <i class="fa fa-times-circle"></i><span>Cancelled</span>
+                    </a>
+                    {% url 'customer_history_order' as customer_history_order_url %}
+                    <a class="{% if request.path == customer_history_order_url %}active{% endif %}" href="{% url 'customer_history_order' %}">
+                        <i class="fa fa-history"></i><span>Order History</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <div class="customer-content">
+                {% if messages %}
+                {% for message in messages %}
+                {% if message.tags == 'success' %}
+                <div class="alert alert-success" role="alert">{{ message }}</div>
+                {% elif message.tags == 'error' %}
+                <div class="alert alert-danger" role="alert">{{ message }}</div>
+                {% endif %}
+                {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+
+    <footer class="customer-footer">
+        <div class="wrap"><p>Design and code by BSIT Capstone Project</p></div>
+    </footer>
+
     <script src="{% static 'vendor/js/jquery-3.6.0.min.js' %}"></script>
-    <script src="{% static 'vendor/js/feather.min.js' %}"></script>
-    <script src="{% static 'vendor/js/jquery.slimscroll.min.js' %}"></script>
+    <script src="{% static 'vendor/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'vendor/js/jquery.dataTables.min.js' %}"></script>
     <script src="{% static 'vendor/js/dataTables.bootstrap4.min.js' %}"></script>
-    <script src="{% static 'vendor/js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'vendor/js/script.js' %}"></script>
     {% block javascripts %}{% endblock javascripts %}
-
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const mainMenu = document.getElementById('mainMenu');
+        if (menuToggle && mainMenu) {
+            menuToggle.addEventListener('click', () => {
+                const open = mainMenu.classList.toggle('open');
+                menuToggle.setAttribute('aria-expanded', open);
+                menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            });
+            mainMenu.addEventListener('click', (event) => {
+                if (event.target.closest('a')) {
+                    mainMenu.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+    </script>
 </body>
-
 </html>

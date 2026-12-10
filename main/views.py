@@ -901,7 +901,8 @@ def customerViewOrderList(response, trans_id):
     return render(response, 'main/customer/viewitemlist.html', {
         'orders': orders,
         'trans': trans,
-        'total_amount': sum(order.total_amount for order in orders)
+        'total_amount': sum(order.total_amount for order in orders),
+        'order_nav_active': 'pending',
     })
 
 
@@ -913,7 +914,8 @@ def customerViewOrderListInProcess(response, trans_id):
     return render(response, 'main/customer/viewitemlist.html', {
         'orders': orders,
         'trans': trans,
-        'total_amount': sum(order.total_amount for order in orders)
+        'total_amount': sum(order.total_amount for order in orders),
+        'order_nav_active': 'processing',
     })
 
 

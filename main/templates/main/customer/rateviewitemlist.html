@@ -6,58 +6,10 @@
 {% endblock stylesheets %}
 
 {% block content %}
-<style>
-	* {
-		margin: 0;
-		padding: 0;
-	}
-
-	.rate {
-		float: left;
-		height: 46px;
-		padding: 0 10px;
-	}
-
-	.rate:not(:checked)>input {
-		position: absolute;
-		top: -9999px;
-	}
-
-	.rate:not(:checked)>label {
-		float: right;
-		width: 1em;
-		overflow: hidden;
-		white-space: nowrap;
-		cursor: pointer;
-		font-size: 30px;
-		color: #ccc;
-	}
-
-	.rate:not(:checked)>label:before {
-		content: '★ ';
-	}
-
-	.rate>input:checked~label {
-		color: #ffc700;
-	}
-
-	.rate:not(:checked)>label:hover,
-	.rate:not(:checked)>label:hover~label {
-		color: #deb217;
-	}
-
-	.rate>input:checked+label:hover,
-	.rate>input:checked+label:hover~label,
-	.rate>input:checked~label:hover,
-	.rate>input:checked~label:hover~label,
-	.rate>label:hover~input:checked~label {
-		color: #c59b08;
-	}
-
-</style>
 <header>
 	<h1>Your Order List</h1>
 </header>
+{% include 'main/customer/order-navigation.html' with active='completed' %}
 <div class="content mt-2">
 	<div class="page-header">
 		<div class="page-title">
@@ -82,8 +34,8 @@
 	</div>
 	<div class="card">
 		<div class="card-body">
-			<div class="table-responsive">
-				<table id="example" class="table">
+			<div class="table-responsive customer-mobile-table-wrap">
+				<table id="example" class="table customer-mobile-table">
 					<thead>
 						<tr>
 							<th>Food No.</th>
@@ -95,35 +47,39 @@
 							<th class="text-center">Action</th>
 						</tr>
 					</thead>
-					{% for order in orders %}
 					<tbody>
+					{% for order in orders %}
 						<tr>
-							<td>{{ order.product.id }}</td>
-							<td>
+							<td data-label="Food No.">{{ order.product.id }}</td>
+							<td data-label="Image">
 								<a href="{{ order.product.image.url }}">
-									<img width="50" src="{{ order.product.image.url }}">
+									<img width="50" src="{{ order.product.image.url }}" alt="{{ order.product.name }}">
 								</a>
 							</td>
-							<td>{{ order.product.name }}</td>
-							<td>{{ order.quantity }}</td>
-							<td>{{ order.product.price }}</td>
-							<td>{{ order.total_amount }}</td>
-							<td class="text-center">
-								<a class="btn btn-sm btn-info" data-bs-toggle="modal" id=""
-								   data-bs-target="#viewModal{{ order.id }}">
-									<i data-feather="eye"></i>
-								</a>
-								{% if order.is_rated == True %}
-								<a class="btn btn-sm btn-secondary disabled" type="button" data-bs-toggle="modal"
-								   data-bs-target="#rateModal">
-									<i data-feather="thumbs-up"></i>
-								</a>
-								{% else %}
-								<a class="btn btn-sm btn-warning" type="button" data-bs-toggle="modal"
-								   id="{{ order.id }}" data-bs-target="#rateModal">
-									<i data-feather="thumbs-up"></i>
-								</a>
-								{% endif %}
+							<td data-label="Foods">{{ order.product.name }}</td>
+							<td data-label="Quantity">{{ order.quantity }}</td>
+							<td data-label="Price">{{ order.product.price }}</td>
+							<td data-label="Amount">{{ order.total_amount }}</td>
+							<td class="text-center" data-label="Action">
+								<div class="customer-mobile-table-actions">
+									<a class="btn btn-sm btn-info" data-bs-toggle="modal"
+									   data-bs-target="#viewModal{{ order.id }}"
+									   aria-label="View {{ order.product.name }} order details">
+										<i data-feather="eye"></i>
+									</a>
+									{% if order.is_rated == True %}
+									<a class="btn btn-sm btn-secondary disabled" type="button" data-bs-toggle="modal"
+									   data-bs-target="#rateModal" aria-label="Already rated {{ order.product.name }}">
+										<i data-feather="thumbs-up"></i>
+									</a>
+									{% else %}
+									<a class="btn btn-sm btn-warning" type="button" data-bs-toggle="modal"
+									   id="{{ order.id }}" data-bs-target="#rateModal"
+									   aria-label="Rate {{ order.product.name }}">
+										<i data-feather="thumbs-up"></i>
+									</a>
+									{% endif %}
+								</div>
 							</td>
 						</tr>
 
@@ -197,18 +153,16 @@
 								</div>
 							</div>
 						</div>
-					</tbody>
 					{% endfor %}
-					<tr>
-						<td colspan="3"></td>
-						<td colspan="2">
-							<h4>Total Amount :</h4>
-						</td>
-						<td>
-							<h4>₱ {{ total_amount }}</h4>
-						</td>
-						<td></td>
-					</tr>
+					</tbody>
+					<tfoot>
+						<tr>
+							<td colspan="7" class="customer-mobile-table-total">
+								<span>Total Amount</span>
+								<strong>₱ {{ total_amount }}</strong>
+							</td>
+						</tr>
+					</tfoot>
 				</table>
 			</div>
 		</div>

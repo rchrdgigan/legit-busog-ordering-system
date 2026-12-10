@@ -9,18 +9,9 @@
 	<h1>Your Pending Order</h1>
 </header>
 
-<div class="container">
-	<div class="col-12 mx-auto col-md-10">
-		<div class="d-flex justify-content-around bd-highlight">
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_pending_order' %}" class="btn btn-warning p-2"><i
-					   class="fa fa-clock"></i><br> Pending</a></div>
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_process_order' %}" class="btn btn-primary p-2"><i
-					   class="fa fa-spinner"></i><br> In-process</a></div>
-			<div class="p-2 bd-highlight"><a href="{% url 'customer_completed_order' %}" class="btn btn-primary p-2"><i
-					   class="fa fa-check-circle"></i><br> Completed</a></div>
-		</div>
-	</div>
+{% include 'main/customer/order-navigation.html' with active='pending' %}
 
+<div class="container">
 	<div class="content mt-2">
 		<div class="page-header">
 			<div class="page-title">
@@ -43,8 +34,8 @@
 		</div>
 		<div class="card">
 			<div class="card-body">
-				<div class="table-responsive">
-					<table id="example" class="table">
+				<div class="table-responsive customer-mobile-table-wrap">
+					<table id="example" class="table customer-mobile-table">
 						<thead>
 							<tr>
 								<th>Date Ordered</th>
@@ -55,89 +46,56 @@
 								<th class="text-center">Action</th>
 							</tr>
 						</thead>
-						{% for trans in transaction %}
 						<tbody>
+						{% for trans in transaction %}
 							<tr>
-								<td>{{ tran.date_created }}</td>
-								<td>{{ trans.transaction_id }}</td>
-								<td>{{ trans.order_mode }}</td>
-								<td class="text-danger">{{ trans.status }}</td>
-								<td>{{ trans.total_amount }}</td>
-								<td class="text-center">
-									<a class="btn btn-sm btn-info"
-									   href="{% url 'customer_orderlist' trans.transaction_id %}">
-										<i data-feather="eye"></i>
-									</a>
-									<a class="btn btn-sm btn-danger" type="button" data-bs-toggle="modal" id=""
-									   data-bs-target="#caModal{{ trans.id }}">
-										<i data-feather="delete"></i>
-									</a>
+								<td data-label="Date Ordered">{{ trans.date_created }}</td>
+								<td data-label="Order No.">{{ trans.transaction_id }}</td>
+								<td data-label="Order Mode">{{ trans.order_mode }}</td>
+								<td class="text-danger" data-label="Status">{{ trans.status }}</td>
+								<td data-label="Total Amount">{{ trans.total_amount }}</td>
+								<td class="text-center" data-label="Action">
+									<div class="customer-mobile-table-actions">
+										<a class="btn btn-sm btn-info"
+										   href="{% url 'customer_orderlist' trans.transaction_id %}"
+										   aria-label="View order {{ trans.transaction_id }}">
+											<i data-feather="eye"></i>
+										</a>
+										<button class="btn btn-sm btn-danger" type="button" data-bs-toggle="modal"
+										        data-bs-target="#caModal{{ trans.id }}"
+										        aria-label="Cancel order {{ trans.transaction_id }}">
+											<i data-feather="delete"></i>
+										</button>
+									</div>
 								</td>
 							</tr>
-						</tbody>
-						<!-- Cancelled message modal -->
-						<div class="modal fade" id="cancelled">
-							<div class="modal-dialog">
-								<div class="modal-content">
-									<form action="" method="post" id="app_frm">
-										<div class="modal-header">
-											<h5 class="modal-title" id="exampleModalLabel">Cancelled Order</h5>
-											<button type="button" class="btn-close" data-bs-dismiss="modal"
-													aria-label="Close"></button>
-										</div>
-										<div class="modal-body">
-											<input name="id" type="hidden">
-											<p>Order has been cancelled due to following reason/s:
-												{{ trans.cancel_reason }}</p>
-										</div>
-										<div class="modal-footer float-end">
-											<a class="btn btn-cancel" data-bs-dismiss="modal" aria-label="Close">OK</a>
-										</div>
-									</form>
-								</div>
-							</div>
-						</div>
-
-						<!-- Cancel Modal -->
-						<div class="modal fade" id="caModal{{ trans.id }}">
-							<div class="modal-dialog">
-								<div class="modal-content">
-									<form action="" method="post" id="ca_frm">
-										<div class="modal-header">
-											<h5 class="modal-title" id="exampleModalLabel">Canceling...?</h5>
-											<button type="button" class="btn-close" data-bs-dismiss="modal"
-													aria-label="Close"></button>
-										</div>
-										<div class="modal-body">
-											<input name="id" type="hidden">
-											<p>Are you sure you want to cancel this data?</p>
-										</div>
-										<div class="modal-footer float-end">
-											<a type="submit" class="btn btn-dark"
-											   href="{% url 'customer_cancel_order' trans.id %}">Yes</a>
-											<a class="btn btn-cancel" data-bs-dismiss="modal"
-											   aria-label="Close">Cancel</a>
-										</div>
-									</form>
-								</div>
-							</div>
-						</div>
 						{% endfor %}
-
+						</tbody>
 					</table>
 				</div>
+				{% for trans in transaction %}
+				<div class="modal fade" id="caModal{{ trans.id }}" tabindex="-1"
+				     aria-labelledby="caModalTitle{{ trans.id }}" aria-hidden="true">
+					<div class="modal-dialog">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title" id="caModalTitle{{ trans.id }}">Cancel this order?</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal"
+								        aria-label="Close"></button>
+							</div>
+							<div class="modal-body">
+								<p>Are you sure you want to cancel order {{ trans.transaction_id }}?</p>
+							</div>
+							<div class="modal-footer">
+								<a class="btn btn-dark" href="{% url 'customer_cancel_order' trans.id %}">Yes, cancel</a>
+								<button class="btn btn-cancel" type="button" data-bs-dismiss="modal">Keep order</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				{% endfor %}
 			</div>
 		</div>
 	</div>
 </div>
 {% endblock %}
-
-{% block javascripts %}
-<script>
-	$('#delModal').on('show.bs.modal', function (e) {
-		var opener = e.relatedTarget;
-		var id = $(opener).attr('id');
-		$('#delete_frm').find('[name="id"]').val(id);
-	});
-</script>
-{% endblock javascripts %}

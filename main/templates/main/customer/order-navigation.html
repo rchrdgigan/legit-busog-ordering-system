@@ -1,0 +1,17 @@
+<nav class="customer-order-nav" aria-label="Order sections">
+    <a class="{% if active == 'pending' %}active{% endif %}" href="{% url 'customer_pending_order' %}" {% if active == 'pending' %}aria-current="page"{% endif %}>
+        <i class="fa fa-clock-o" aria-hidden="true"></i><span>Pending</span>
+    </a>
+    <a class="{% if active == 'processing' %}active{% endif %}" href="{% url 'customer_process_order' %}" {% if active == 'processing' %}aria-current="page"{% endif %}>
+        <i class="fa fa-refresh" aria-hidden="true"></i><span>Processing</span>
+    </a>
+    <a class="{% if active == 'completed' %}active{% endif %}" href="{% url 'customer_completed_order' %}" {% if active == 'completed' %}aria-current="page"{% endif %}>
+        <i class="fa fa-check-circle" aria-hidden="true"></i><span>Completed</span>
+    </a>
+    <a class="{% if active == 'cancelled' %}active{% endif %}" href="{% url 'customer_cancelled_order' %}" {% if active == 'cancelled' %}aria-current="page"{% endif %}>
+        <i class="fa fa-times-circle" aria-hidden="true"></i><span>Cancelled</span>
+    </a>
+    <a class="{% if active == 'history' %}active{% endif %}" href="{% url 'customer_history_order' %}" {% if active == 'history' %}aria-current="page"{% endif %}>
+        <i class="fa fa-history" aria-hidden="true"></i><span>Order history</span>
+    </a>
+</nav>
